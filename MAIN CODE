@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Tic-Tac-Toe</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
+
+    body {
+      font-family: 'Bangers', cursive;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at center, #0a0a0a, #1a1a1a);
+      color: #fff;
+    }
+
+    h1 {
+      font-size: 3em;
+      color: #e62429;
+      text-shadow: 2px 2px 0 #000, 4px 4px 15px yellow;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-template-rows: repeat(3, 120px);
+      gap: 10px;
+      background: #000;
+      padding: 15px;
+      border: 5px solid #e62429;
+      border-radius: 15px;
+      box-shadow: 0 0 30px rgba(230,36,41,0.8);
+    }
+
+    .cell {
+      width: 120px;
+      height: 120px;
+      background: #111;
+      border: 3px solid #e62429;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 3em;
+      cursor: pointer;
+      transition: 0.3s;
+      border-radius: 10px;
+      color: yellow;
+      text-shadow: 2px 2px 8px #ff0;
+    }
+
+    .cell:hover {
+      background: #e62429;
+      color: #fff;
+    }
+
+    .winner {
+      color: lime;
+      font-size: 2em;
+      margin-top: 20px;
+      text-shadow: 0 0 15px lime;
+    }
+
+    .reset-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1.2em;
+      background: #e62429;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #e62429;
+      transition: 0.3s;
+    }
+
+    .reset-btn:hover {
+      background: yellow;
+      color: #000;
+      box-shadow: 0 0 20px yellow;
+    }
+  </style>
+</head>
+<body>
+  <h1> Tic-Tac-Toe</h1>
+  <div class="board" id="board"></div>
+  <div class="winner" id="winner"></div>
+  <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+
+  <script>
+    const board = document.getElementById("board");
+    const winnerDisplay = document.getElementById("winner");
+    let cells = [];
+    let currentPlayer = "🦸"; // Player 1 (Hero)
+    let gameActive = true;
+
+    function createBoard() {
+      board.innerHTML = "";
+      cells = [];
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleClick);
+        board.appendChild(cell);
+        cells.push("");
+      }
+    }
+
+    function handleClick(e) {
+      const index = e.target.dataset.index;
+      if (cells[index] !== "" || !gameActive) return;
+
+      cells[index] = currentPlayer;
+      e.target.textContent = currentPlayer;
+
+      if (checkWinner()) {
+        winnerDisplay.textContent = currentPlayer === "🦸" ? "Heroes Win!" : "Villains Win!";
+        gameActive = false;
+        return;
+      }
+
+      if (!cells.includes("")) {
+        winnerDisplay.textContent = "It's a Draw!";
+        gameActive = false;
+        return;
+      }
+
+      currentPlayer = currentPlayer === "🦸" ? "🦹" : "🦸"; // Toggle Hero/Villain
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+      ];
+
+      return winPatterns.some(pattern => {
+        const [a, b, c] = pattern;
+        return cells[a] && cells[a] === cells[b] && cells[a] === cells[c];
+      });
+    }
+
+    function resetGame() {
+      createBoard();
+      winnerDisplay.textContent = "";
+      currentPlayer = "🦸";
+      gameActive = true;
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
